@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MovieFinder</string>
     <string name="app_title">MovieFinder</string>
@@ -5,5 +6,6 @@
     <string name="btn_search">Rechercher</string>
     <string name="msg_welcome">Saisissez un titre puis appuyez sur Rechercher</string>
     <string name="msg_empty">Saisissez un titre avant de rechercher</string>
-    <string name="msg_searching">Recherche de « %1$s »…</string>
+    <string name="msg_searching">Recherche de \"%1$s\"…</string>
+    <string name="msg_no_result">Aucun film trouvé</string>
 </resources>
