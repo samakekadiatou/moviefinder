@@ -8,6 +8,7 @@ import java.util.List;
 import ml.univ.moviefinder.R;
 import ml.univ.moviefinder.databinding.ItemMovieBinding;
 import ml.univ.moviefinder.model.Movie;
+import com.bumptech.glide.Glide;
 public class MovieAdapter
         extends RecyclerView.Adapter<MovieAdapter.MovieViewHolder> {
     public interface OnMovieClickListener {
@@ -39,6 +40,7 @@ public class MovieAdapter
         return movies.size();
     }
     class MovieViewHolder extends RecyclerView.ViewHolder {
+
         private final ItemMovieBinding b;
         MovieViewHolder(ItemMovieBinding b) {
             super(b.getRoot());
@@ -47,7 +49,16 @@ public class MovieAdapter
         void bind(Movie movie) {
             b.tvTitle.setText(movie.getTitle());
             b.tvYear.setText(movie.getYear());
-            b.imgPoster.setImageResource(R.drawable.ic_movie_placeholder);
+            String poster = movie.getPoster();
+            if (poster == null || poster.equals("N/A")) {
+                b.imgPoster.setImageResource(R.drawable.ic_movie_placeholder);
+            } else {
+                Glide.with(b.imgPoster)
+                        .load(poster)
+                        .placeholder(R.drawable.ic_movie_placeholder)
+                        .error(R.drawable.ic_movie_placeholder)
+                        .into(b.imgPoster);
+            }
             b.getRoot().setOnClickListener(v -> {
                 if (listener != null) listener.onMovieClick(movie);
             });
