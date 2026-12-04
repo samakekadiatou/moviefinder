@@ -50,7 +50,7 @@ public class MovieAdapter
             b.tvTitle.setText(movie.getTitle());
             b.tvYear.setText(movie.getYear());
             String poster = movie.getPoster();
-            if (poster == null || poster.equals("N/A")) {
+            if (poster == null || poster.trim().isEmpty()||"N/A".equalsIgnoreCase(poster.trim())) {
                 b.imgPoster.setImageResource(R.drawable.ic_movie_placeholder);
             } else {
                 Glide.with(b.imgPoster)

@@ -2,6 +2,7 @@ package ml.univ.moviefinder.data;
 
 import androidx.annotation.NonNull;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import ml.univ.moviefinder.BuildConfig;
@@ -20,7 +21,17 @@ public class MoviesRepository {
     }
 
     public void search(String query, ResultCallback<List<Movie>> cb) {
-        ApiClient.get().searchMovies(BuildConfig.OMDB_API_KEY, query)
+        if (cb == null) {
+            return;
+        }
+
+        if (query == null || query.trim().isEmpty()) {
+            cb.onSuccess(new ArrayList<>());
+            return;
+        }
+
+        ApiClient.get()
+                .searchMovies(BuildConfig.OMDB_API_KEY, query.trim(), 1)
                 .enqueue(new Callback<SearchResponse>() {
                     @Override
                     public void onResponse(@NonNull Call<SearchResponse> call,
@@ -29,19 +40,25 @@ public class MoviesRepository {
                             cb.onError("Clé API invalide ou non activée");
                             return;
                         }
+
                         SearchResponse body = response.body();
                         if (!response.isSuccessful() || body == null) {
                             cb.onError("Erreur serveur (" + response.code() + ")");
-                        } else if ("True".equals(body.response) && body.results != null) {
+                            return;
+                        }
+
+                        if ("True".equalsIgnoreCase(body.response) && body.results != null) {
                             cb.onSuccess(body.results);
                         } else {
-                            cb.onError(body.error != null ? body.error : "Réponse inattendue");
+                            String err = body.error != null ? body.error : "Aucun film trouvé";
+                            cb.onError(err);
                         }
                     }
 
                     @Override
                     public void onFailure(@NonNull Call<SearchResponse> call, @NonNull Throwable t) {
-                        cb.onError("Connexion impossible. Vérifiez votre réseau.");
+                        String detail = t.getMessage() != null ? t.getMessage() : "Erreur réseau";
+                        cb.onError("Connexion impossible (" + detail + ")");
                     }
                 });
     }

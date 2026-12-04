@@ -37,8 +37,7 @@ import ml.univ.moviefinder.viewmodel.MoviesViewModel;
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MovieFinder";
-    // Conseil : déplacez cette clé vers local.properties / BuildConfig plutôt que de la laisser en clair
-    private static final String OMDB_API_KEY = "983e3176";
+    private static final String OMDB_API_KEY = BuildConfig.OMDB_API_KEY;
 
     private ActivityMainBinding binding;
     private MovieAdapter adapter;
@@ -163,7 +162,9 @@ public class MainActivity extends AppCompatActivity {
     private void onSearchClicked() {
         String query = binding.etQuery.getText().toString().trim();
         if (query.isEmpty()) {
+            adapter.setMovies(new java.util.ArrayList<>());
             binding.tvMessage.setText("Saisissez un titre puis appuyez sur Rechercher");
+            binding.tvMessage.setVisibility(View.VISIBLE);
             return;
         }
         viewModel.searchMovies(query);

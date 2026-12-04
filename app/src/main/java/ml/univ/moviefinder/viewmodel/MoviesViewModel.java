@@ -6,17 +6,17 @@ import androidx.lifecycle.ViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
-import ml.univ.moviefinder.model.FakeData;
+import ml.univ.moviefinder.data.MoviesRepository;
 import ml.univ.moviefinder.model.Movie;
 
 public class MoviesViewModel extends ViewModel {
 
-    private final MutableLiveData<List<Movie>> moviesLiveData = new MutableLiveData<>();
+    private final MutableLiveData<List<Movie>> moviesLiveData = new MutableLiveData<>(new ArrayList<>());
+    private final MoviesRepository repository = new MoviesRepository();
 
     public MoviesViewModel() {
-        moviesLiveData.setValue(FakeData.movies());
+        moviesLiveData.setValue(new ArrayList<>());
     }
 
     public LiveData<List<Movie>> getMovies() {
@@ -24,20 +24,27 @@ public class MoviesViewModel extends ViewModel {
     }
 
     public void searchMovies(String query) {
-        List<Movie> allMovies = FakeData.movies();
         if (query == null || query.trim().isEmpty()) {
-            moviesLiveData.setValue(allMovies);
+            moviesLiveData.setValue(new ArrayList<>());
             return;
         }
 
-        String lowerQuery = query.trim().toLowerCase(Locale.ROOT);
-        List<Movie> filtered = new ArrayList<>();
-        for (Movie movie : allMovies) {
-            if (movie.getTitle() != null
-                    && movie.getTitle().toLowerCase(Locale.ROOT).contains(lowerQuery)) {
-                filtered.add(movie);
+        moviesLiveData.setValue(new ArrayList<>());
+
+        repository.search(query.trim(), new MoviesRepository.ResultCallback<List<Movie>>() {
+            @Override
+            public void onSuccess(List<Movie> movies) {
+                if (movies == null) {
+                    moviesLiveData.setValue(new ArrayList<>());
+                } else {
+                    moviesLiveData.setValue(movies);
+                }
             }
-        }
-        moviesLiveData.setValue(filtered);
+
+            @Override
+            public void onError(String message) {
+                moviesLiveData.setValue(new ArrayList<>());
+            }
+        });
     }
 }

@@ -1,0 +1,3 @@
+-keep class ml.univ.moviefinder.model.** { *; }
+-keepattributes Signature
+-keepattributes *Annotation*
